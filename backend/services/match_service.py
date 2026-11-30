@@ -331,8 +331,8 @@ def get_shot_analysis(match_id: int) -> dict:
 
         ib = t[(t["x"] > 102) & t["y"].between(18, 62)]
         ob = t[~((t["x"] > 102) & t["y"].between(18, 62))]
-        fh = t[t["minute"] <= 45]
-        sh = t[t["minute"] > 45]
+        fh = t[t["period"] == 1]
+        sh = t[t["period"] == 2]
 
         st_col = "shot_type" if "shot_type" in t.columns else None
         shot_types = {}
