@@ -25,8 +25,8 @@ Every match has a single integer `match_id`. The backend resolves which data sou
 | Range | Source | Native ID |
 |-------|--------|-----------|
 | `1 – 49 999 999` | StatsBomb | same as `match_id` |
-| `50 000 001 – 59 999 999` | Understat | `match_id − 50 000 000` |
-| `60 000 001+` | football-data.org | `match_id − 60 000 000` |
+| `50 000 000 – 89 999 999` | Understat | `match_id − 50 000 000` |
+| `90 000 000+` | football-data.org | `match_id − 90 000 000` |
 | ESPN live | ESPN API | stored separately by `league_id` + `match_id` |
 
 `resolver.py` exposes `get_source_info(match_id) → SourceInfo` which all 9 analysis routes call once to avoid re-deriving the source inside each endpoint.
