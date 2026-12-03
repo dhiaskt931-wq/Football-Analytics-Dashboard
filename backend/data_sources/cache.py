@@ -31,10 +31,11 @@ def get(ns: str, key: str, ttl: int = TTL_COMPLETED):
     data_p, meta_p = _paths(ns, key)
     if not data_p.exists():
         return None
-    if meta_p.exists():
-        ts = json.loads(meta_p.read_text(encoding="utf-8")).get("ts", 0)
-        if time.time() - ts > ttl:
-            return None
+    if not meta_p.exists():
+        return None
+    ts = json.loads(meta_p.read_text(encoding="utf-8")).get("ts", 0)
+    if time.time() - ts > ttl:
+        return None
     return json.loads(data_p.read_text(encoding="utf-8"))
 
 
