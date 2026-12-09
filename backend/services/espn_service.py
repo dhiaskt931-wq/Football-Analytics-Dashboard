@@ -55,7 +55,7 @@ LEAGUES = [
     {"id": "conmebol.america",  "name": "Copa América",         "country": "CONMEBOL",     "group": "International"},
     {"id": "uefa.euro",         "name": "UEFA Euro",            "country": "UEFA",         "group": "International"},
     # Asia / Other
-    {"id": "sau.1",             "name": "Saudi Pro League",     "country": "Saudi Arabia", "group": "Asia & Other"},
+    {"id": "ksa.1",            "name": "Saudi Pro League",     "country": "Saudi Arabia", "group": "Asia & Other"},
     {"id": "jpn.1",             "name": "J1 League",            "country": "Japan",        "group": "Asia & Other"},
     {"id": "aus.1",             "name": "A-League",             "country": "Australia",    "group": "Asia & Other"},
 ]
@@ -82,6 +82,9 @@ def _fetch(url: str) -> dict:
             return r.json()
         except httpx.HTTPStatusError as exc:
             last_exc = exc
+            # A client error (bad URL, unknown league) will not fix itself: don't retry.
+            if 400 <= exc.response.status_code < 500:
+                raise
             if attempt < _MAX_RETRIES - 1:
                 _time.sleep(_RETRY_DELAYS[attempt])
         except httpx.HTTPError as exc:
