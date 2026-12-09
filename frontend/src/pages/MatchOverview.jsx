@@ -200,7 +200,7 @@ function ESPNOverview({ data }) {
               ESPN Live Data
             </div>
             <p style={{ fontSize: 11, color: 'var(--text-dim)', lineHeight: 1.6 }}>
-              This match uses ESPN data. Deep analysis pages (xG, pass networks, heatmaps, player stats) require <strong style={{ color: 'var(--arg)' }}>StatsBomb event data</strong> — available for 3,463 historical matches in the game selector.
+              This match uses ESPN data. Deep analysis pages (xG, pass networks, heatmaps, player stats) require <strong style={{ color: 'var(--arg)' }}>StatsBomb event data</strong> — available for 3,400+ historical matches in the StatsBomb archive.
             </p>
           </div>
 

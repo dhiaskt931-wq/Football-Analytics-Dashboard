@@ -28,9 +28,7 @@
 .nav-item--unavailable {
   color: var(--muted);
   background: transparent;
-  cursor: not-allowed;
   opacity: 0.35;
-  pointer-events: none;
 }
 
 .nav-item--collapsed {
