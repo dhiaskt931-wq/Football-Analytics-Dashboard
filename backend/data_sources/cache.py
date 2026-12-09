@@ -6,7 +6,7 @@ Named TTL constants (use these instead of raw numbers):
   TTL_COMPLETED  = 86400  — 24 hours   (completed matches)
   TTL_HISTORICAL = 365 * 86400  — 1 year  (historical data, never changes)
 """
-import json, hashlib, time
+import json, hashlib, os, threading, time
 from pathlib import Path
 
 _DIR = Path(__file__).parent.parent / "cache"
@@ -33,16 +33,29 @@ def get(ns: str, key: str, ttl: int = TTL_COMPLETED):
         return None
     if not meta_p.exists():
         return None
-    ts = json.loads(meta_p.read_text(encoding="utf-8")).get("ts", 0)
-    if time.time() - ts > ttl:
+    try:
+        ts = json.loads(meta_p.read_text(encoding="utf-8")).get("ts", 0)
+        if time.time() - ts > ttl:
+            return None
+        return json.loads(data_p.read_text(encoding="utf-8"))
+    except (OSError, ValueError, AttributeError):
+        # Unreadable or corrupted file: treat it as a miss. The caller fetches
+        # fresh data and put() overwrites the broken file.
         return None
-    return json.loads(data_p.read_text(encoding="utf-8"))
+
+
+def _write_atomic(path: Path, text: str) -> None:
+    # Write to a temporary file first, then swap it in with one rename, so no
+    # reader (or second writer) ever sees a half-written file.
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def put(ns: str, key: str, data):
     data_p, meta_p = _paths(ns, key)
-    data_p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    meta_p.write_text(json.dumps({"ts": time.time()}), encoding="utf-8")
+    _write_atomic(data_p, json.dumps(data, ensure_ascii=False))
+    _write_atomic(meta_p, json.dumps({"ts": time.time()}))
 
 
 def _cleanup():
