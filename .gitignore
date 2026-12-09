@@ -5,6 +5,7 @@ footballprojects/.ipynb_checkpoints/
 
 # Generated images
 *.png
+!docs/screenshots/*.png
 
 # Python
 __pycache__/
