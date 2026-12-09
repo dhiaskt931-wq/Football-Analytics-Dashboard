@@ -25,7 +25,7 @@ export default function TopPerformers() {
 
   const team1 = data?.team1;
   const team2 = data?.team2;
-  const players = data?.players ?? [];
+  const players = useMemo(() => data?.players ?? [], [data]);
 
   const filtered = useMemo(() => players
     .filter(p => teamFilter === 'all' || p.team === teamFilter)

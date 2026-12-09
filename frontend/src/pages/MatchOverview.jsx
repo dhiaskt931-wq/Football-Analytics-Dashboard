@@ -305,13 +305,15 @@ function ESPNMatchLoader({ selected }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setData(null);
     setError(null);
-    fetchLiveMatch(selected.league_id, selected.matchId)
+    const controller = new AbortController();
+    fetchLiveMatch(selected.league_id, selected.matchId, controller.signal)
       .then(d => {
         if (d.error) throw new Error(d.error);
         setData(d);
       })
-      .catch(e => setError(e.message));
-  }, [selected?.matchId]);
+      .catch(e => { if (e.name !== 'AbortError') setError(e.message); });
+    return () => controller.abort();
+  }, [selected.league_id, selected.matchId]);
 
   if (error) return (
     <div style={{ padding: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
