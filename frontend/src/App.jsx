@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { MatchProvider } from './context/MatchContext';
-import Sidebar from './components/Sidebar';
+import MatchLayout from './components/MatchLayout';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
 import FeatureGate from './components/FeatureGate';
@@ -17,6 +17,7 @@ const DefensiveActions = lazy(() => import('./pages/DefensiveActions'));
 const SetPieces        = lazy(() => import('./pages/SetPieces'));
 const MomentumChart    = lazy(() => import('./pages/MomentumChart'));
 const GameSelector     = lazy(() => import('./pages/GameSelector'));
+const Home             = lazy(() => import('./pages/Home'));
 
 function PageFallback() {
   return (
@@ -42,27 +43,37 @@ function RouteWithBoundary({ element, feature }) {
   );
 }
 
-function Layout() {
+// The pages of one match. Paths are relative to /match/<source>/<id>.
+function MatchPages() {
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <Sidebar />
+    <Routes>
+      <Route index                 element={<RouteWithBoundary element={<MatchOverview />}    feature="match-overview" />} />
+      <Route path="xg-timeline"   element={<RouteWithBoundary element={<XGTimeline />}       feature="xg-timeline" />} />
+      <Route path="shot-analysis" element={<RouteWithBoundary element={<ShotAnalysis />}     feature="shot-analysis" />} />
+      <Route path="pass-network"  element={<RouteWithBoundary element={<PassNetwork />}      feature="pass-network" />} />
+      <Route path="heatmaps"      element={<RouteWithBoundary element={<PlayerHeatmaps />}   feature="heatmap" />} />
+      <Route path="top-stats"     element={<RouteWithBoundary element={<TopPerformers />}    feature="player-stats" />} />
+      <Route path="duels"         element={<RouteWithBoundary element={<DuelsPressure />}    feature="pressure" />} />
+      <Route path="defensive"     element={<RouteWithBoundary element={<DefensiveActions />} feature="defensive" />} />
+      <Route path="set-pieces"    element={<RouteWithBoundary element={<SetPieces />}        feature="set-pieces" />} />
+      <Route path="momentum"      element={<RouteWithBoundary element={<MomentumChart />}    feature="momentum" />} />
+      <Route path="*"             element={<Navigate to=".." replace />} />
+    </Routes>
+  );
+}
+
+function AppRoutes() {
+  return (
+    <>
       <ScrollToTop />
-      <main id="main-content" style={{ flex: 1, overflowY: 'auto', minWidth: 0 }}>
-        <Routes>
-          <Route path="/"              element={<RouteWithBoundary element={<MatchOverview />}    feature="match-overview" />} />
-          <Route path="/games"         element={<RouteWithBoundary element={<GameSelector />} />} />
-          <Route path="/xg-timeline"   element={<RouteWithBoundary element={<XGTimeline />}       feature="xg-timeline" />} />
-          <Route path="/shot-analysis" element={<RouteWithBoundary element={<ShotAnalysis />}     feature="shot-analysis" />} />
-          <Route path="/pass-network"  element={<RouteWithBoundary element={<PassNetwork />}      feature="pass-network" />} />
-          <Route path="/heatmaps"      element={<RouteWithBoundary element={<PlayerHeatmaps />}   feature="heatmap" />} />
-          <Route path="/top-stats"     element={<RouteWithBoundary element={<TopPerformers />}    feature="player-stats" />} />
-          <Route path="/duels"         element={<RouteWithBoundary element={<DuelsPressure />}    feature="pressure" />} />
-          <Route path="/defensive"     element={<RouteWithBoundary element={<DefensiveActions />} feature="defensive" />} />
-          <Route path="/set-pieces"    element={<RouteWithBoundary element={<SetPieces />}        feature="set-pieces" />} />
-          <Route path="/momentum"      element={<RouteWithBoundary element={<MomentumChart />}    feature="momentum" />} />
-        </Routes>
-      </main>
-    </div>
+      <Routes>
+        <Route path="/"        element={<main id="main-content"><RouteWithBoundary element={<Home />} /></main>} />
+        <Route path="/archive" element={<main id="main-content"><RouteWithBoundary element={<GameSelector />} /></main>} />
+        <Route path="/match/statsbomb/:id/*"     element={<MatchLayout source="statsbomb"><MatchPages /></MatchLayout>} />
+        <Route path="/match/espn/:league/:id/*"  element={<MatchLayout source="espn"><MatchPages /></MatchLayout>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
 
@@ -78,7 +89,7 @@ export default function App() {
         Skip to main content
       </a>
       <MatchProvider>
-        <Layout />
+        <AppRoutes />
       </MatchProvider>
     </BrowserRouter>
   );

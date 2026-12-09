@@ -1,23 +1,13 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { fetchAvailableFeatures } from '../api/matchApi';
 
-const DEFAULT_MATCH = {
-  matchId: 3869685,
-  home_team: 'Argentina',
-  away_team: 'France',
-  home_score: 3,
-  away_score: 3,
-  match_date: '2022-12-18',
-  competition_name: 'FIFA World Cup',
-  season_name: '2022',
-};
-
 const MatchContext = createContext(null);
 
 const featuresCache = new Map();
 
 export function MatchProvider({ children }) {
-  const [selected, setSelected] = useState(DEFAULT_MATCH);
+  // No match is open until the user picks one (or opens a match URL).
+  const [selected, setSelected] = useState(null);
   const [features, setFeatures] = useState(null);
   const [featuresLoading, setFeaturesLoading] = useState(false);
 

@@ -33,6 +33,9 @@ export const fetchSetPieces          = (id, sig)             => get(`/api/match/
 export const fetchMomentum           = (id, sig)             => get(`/api/match/${id}/momentum`, sig);
 export const fetchAvailableFeatures  = (id, source, sig)     => get(`/api/match/${id}/available-features${source === 'espn' ? '?source=espn' : ''}`, sig);
 
+// ── Unified match feed (home page) ────────────────────────────────────────
+export const fetchFeed = (date, sig) => get(`/api/feed?date=${date}`, sig);
+
 // ── StatsBomb match lookup ─────────────────────────────────────────────────
 export const findStatsBombMatch = (homeTeam, awayTeam, date, sig) =>
   get(`/api/find-match?home_team=${encodeURIComponent(homeTeam)}&away_team=${encodeURIComponent(awayTeam)}&date=${encodeURIComponent(date)}`, sig);

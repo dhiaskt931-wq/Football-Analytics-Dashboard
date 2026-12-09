@@ -2,6 +2,7 @@ import { memo, useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useMatch } from '../context/MatchContext';
 import { abbrev } from '../utils/teamAbbrev';
+import { matchBasePath } from '../utils/matchPath';
 import { featureStatus as getFeatureStatus, sourceLabel as getSourceLabel } from './FeatureGate';
 import './Sidebar.css';
 
@@ -36,26 +37,26 @@ const NAV = [
   {
     group: 'Match',
     items: [
-      { path: '/',              icon: 'overview',   label: 'Overview',       feature: 'match-overview' },
-      { path: '/xg-timeline',   icon: 'xg',         label: 'xG Timeline',    feature: 'xg-timeline' },
-      { path: '/shot-analysis', icon: 'shots',      label: 'Shot Analysis',  feature: 'shot-analysis' },
-      { path: '/pass-network',  icon: 'passes',     label: 'Pass Network',   feature: 'pass-network' },
+      { path: '',              icon: 'overview',   label: 'Overview',       feature: 'match-overview' },
+      { path: 'xg-timeline',    icon: 'xg',         label: 'xG Timeline',    feature: 'xg-timeline' },
+      { path: 'shot-analysis',  icon: 'shots',      label: 'Shot Analysis',  feature: 'shot-analysis' },
+      { path: 'pass-network',   icon: 'passes',     label: 'Pass Network',   feature: 'pass-network' },
     ],
   },
   {
     group: 'Players',
     items: [
-      { path: '/heatmaps',  icon: 'heatmaps',   label: 'Heatmaps',         feature: 'heatmap' },
-      { path: '/top-stats', icon: 'performers', label: 'Top Performers',   feature: 'player-stats' },
-      { path: '/duels',     icon: 'duels',      label: 'Duels & Pressure', feature: 'pressure' },
+      { path: 'heatmaps',   icon: 'heatmaps',   label: 'Heatmaps',         feature: 'heatmap' },
+      { path: 'top-stats',  icon: 'performers', label: 'Top Performers',   feature: 'player-stats' },
+      { path: 'duels',      icon: 'duels',      label: 'Duels & Pressure', feature: 'pressure' },
     ],
   },
   {
     group: 'Team',
     items: [
-      { path: '/defensive',  icon: 'defensive', label: 'Defensive',  feature: 'defensive' },
-      { path: '/set-pieces', icon: 'setpieces', label: 'Set Pieces', feature: 'set-pieces' },
-      { path: '/momentum',   icon: 'momentum',  label: 'Momentum',   feature: 'momentum' },
+      { path: 'defensive',   icon: 'defensive', label: 'Defensive',  feature: 'defensive' },
+      { path: 'set-pieces',  icon: 'setpieces', label: 'Set Pieces', feature: 'set-pieces' },
+      { path: 'momentum',    icon: 'momentum',  label: 'Momentum',   feature: 'momentum' },
     ],
   },
 ];
@@ -73,7 +74,7 @@ function LockIcon() {
 }
 
 /* ── Nav item ──────────────────────────────────────────────────────────── */
-const NavItem = memo(function NavItem({ path, icon, label, collapsed, featureStatus }) {
+const NavItem = memo(function NavItem({ path, end, icon, label, collapsed, featureStatus }) {
   const isUnavailable = featureStatus === 'unavailable';
   const isPartial     = featureStatus === 'partial';
 
@@ -82,7 +83,7 @@ const NavItem = memo(function NavItem({ path, icon, label, collapsed, featureSta
   return (
     <NavLink
       to={path}
-      end={path === '/'}
+      end={end}
       title={isUnavailable ? 'Not available for this data source' : undefined}
       className={({ isActive }) =>
         ['nav-item', sizeClass,
@@ -218,7 +219,7 @@ export default function Sidebar() {
 
         {/* ── Select game CTA ───────────────────────────────────────────── */}
         <div style={{ padding: collapsed ? '10px 6px' : '10px 10px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-          <NavLink to="/games" style={({ isActive }) => ({
+          <NavLink to="/" end style={({ isActive }) => ({
             display: 'flex', alignItems: 'center',
             gap: 8,
             padding: collapsed ? '9px 0' : '9px 12px',
@@ -238,13 +239,13 @@ export default function Sidebar() {
             boxShadow: isActive ? '0 0 16px rgba(96,165,250,0.12)' : 'none',
           })}>
             <Icon d={IC.games} size={14} />
-            {!collapsed && <span>Select Game</span>}
+            {!collapsed && <span>All Matches</span>}
             {!collapsed && <span style={{ marginLeft: 'auto', fontSize: 10, opacity: 0.6 }}>↗</span>}
           </NavLink>
 
-          {!collapsed && selected && (
+          {!collapsed && selected?.home_team && (
             <button
-              onClick={() => navigate('/')}
+              onClick={() => navigate(matchBasePath(selected))}
               style={{
                 marginTop: 8, width: '100%',
                 padding: '8px 12px', borderRadius: 9,
@@ -305,8 +306,9 @@ export default function Sidebar() {
                 const featureStatus = getFeatureStatus(selected, features, feature);
                 return (
                   <NavItem
-                    key={path}
-                    path={path}
+                    key={path || 'overview'}
+                    path={path ? `${matchBasePath(selected)}/${path}` : matchBasePath(selected)}
+                    end={!path}
                     icon={icon}
                     label={label}
                     collapsed={collapsed}

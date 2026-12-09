@@ -253,3 +253,67 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Home: unified match list ─────────────────────────────────────────── */
+.match-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--transition);
+}
+.match-row:first-child { border-top: 0; }
+.match-row:hover,
+.match-row:focus-visible { background: var(--card-hover); outline: none; }
+
+.pill {
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pill:hover { border-color: var(--border-hi); }
+select.pill option { background: var(--card-solid); color: var(--text); }
+
+.day-nav {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  font-size: 13px;
+}
+.day-nav button {
+  padding: 6px 12px;
+  background: transparent;
+  border: 0;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.day-nav button:hover { color: var(--text); }
+
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #f87171;
+  box-shadow: 0 0 6px rgba(248, 113, 113, 0.8);
+  vertical-align: middle;
+  animation: livepulse 1.4s ease infinite;
+}
+@keyframes livepulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }

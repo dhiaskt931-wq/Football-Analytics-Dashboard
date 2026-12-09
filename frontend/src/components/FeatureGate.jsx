@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useMatch } from '../context/MatchContext';
+import { matchBasePath } from '../utils/matchPath';
 
 const SOURCE_LABELS = {
   statsbomb: 'StatsBomb',
@@ -68,7 +69,7 @@ export default function FeatureGate({ feature, children }) {
       <p style={{ color: 'var(--muted)', fontSize: 12, margin: 0 }}>
         Full analysis is available for <strong style={{ color: 'var(--arg)' }}>StatsBomb</strong> matches.
       </p>
-      <Link to="/" style={{ color: 'var(--arg)', fontSize: 13, fontWeight: 600, marginTop: 6 }}>
+      <Link to={matchBasePath(selected)} style={{ color: 'var(--arg)', fontSize: 13, fontWeight: 600, marginTop: 6 }}>
         ← Back to Overview
       </Link>
     </div>
