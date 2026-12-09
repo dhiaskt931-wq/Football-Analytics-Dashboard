@@ -47,3 +47,15 @@ def test_finished_espn_match_links_to_statsbomb(monkeypatch):
     assert _from_espn(_espn_match())["statsbomb_id"] == 3943043
     # Matches that are not finished are never linked.
     assert _from_espn(_espn_match(is_final=False))["statsbomb_id"] is None
+
+
+def test_featured_matches_do_not_need_the_statsbomb_index(monkeypatch):
+    # On a fresh install the StatsBomb index is still being built: the featured
+    # matches (World Cup final first) must still be there.
+    monkeypatch.setattr(feed_service, "get_scoreboard", lambda *a: [])
+    monkeypatch.setattr(feed_service, "find_statsbomb_match", lambda *a: None)
+    feed = feed_service.get_feed("20240714")
+    assert feed["matches"] == []
+    assert len(feed["featured"]) == 7
+    assert feed["featured"][0]["home_team"] == "Argentina"
+    assert all(set(m) == COMMON_KEYS for m in feed["featured"])

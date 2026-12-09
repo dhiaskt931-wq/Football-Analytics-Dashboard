@@ -50,3 +50,31 @@ FEATURE_MATRIX: dict[str, dict[str, str]] = {
         "momentum":       "unavailable",
     },
 }
+
+
+# Hand-picked StatsBomb matches with full event data, shown at the top of the
+# match list. Stored here (not looked up) so they appear immediately, even on a
+# fresh install before the StatsBomb match index has been built.
+FEATURED_MATCHES: list[dict] = [
+    {"match_id": 3869685, "home_team": "Argentina", "away_team": "France", "home_score": 3, "away_score": 3,
+     "match_date": "2022-12-18", "competition_name": "FIFA World Cup", "season_name": "2022",
+     "competition_id": 43, "season_id": 106},
+    {"match_id": 3943043, "home_team": "Spain", "away_team": "England", "home_score": 2, "away_score": 1,
+     "match_date": "2024-07-14", "competition_name": "UEFA Euro", "season_name": "2024",
+     "competition_id": 55, "season_id": 282},
+    {"match_id": 3795506, "home_team": "Italy", "away_team": "England", "home_score": 1, "away_score": 1,
+     "match_date": "2021-07-11", "competition_name": "UEFA Euro", "season_name": "2020",
+     "competition_id": 55, "season_id": 43},
+    {"match_id": 8658, "home_team": "France", "away_team": "Croatia", "home_score": 4, "away_score": 2,
+     "match_date": "2018-07-15", "competition_name": "FIFA World Cup", "season_name": "2018",
+     "competition_id": 43, "season_id": 3},
+    {"match_id": 22912, "home_team": "Tottenham Hotspur", "away_team": "Liverpool", "home_score": 0, "away_score": 2,
+     "match_date": "2019-06-01", "competition_name": "Champions League", "season_name": "2018/2019",
+     "competition_id": 16, "season_id": 4},
+    {"match_id": 18245, "home_team": "Real Madrid", "away_team": "Liverpool", "home_score": 3, "away_score": 1,
+     "match_date": "2018-05-26", "competition_name": "Champions League", "season_name": "2017/2018",
+     "competition_id": 16, "season_id": 1},
+    {"match_id": 18236, "home_team": "Barcelona", "away_team": "Manchester United", "home_score": 3, "away_score": 1,
+     "match_date": "2011-05-28", "competition_name": "Champions League", "season_name": "2010/2011",
+     "competition_id": 16, "season_id": 22},
+]

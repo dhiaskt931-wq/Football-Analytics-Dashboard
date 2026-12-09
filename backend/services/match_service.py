@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from statsbombpy import sb
 
+from config import FEATURED_MATCHES
 from data_sources import cache
 
 logger = logging.getLogger(__name__)
@@ -58,7 +59,10 @@ def get_matches_list(competition_id: int, season_id: int) -> list:
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
-_COMP_CACHE: dict[int, tuple[int, int]] = {3869685: (43, 106)}
+# Featured matches are known up front, so opening them never needs the slow search.
+_COMP_CACHE: dict[int, tuple[int, int]] = {
+    m["match_id"]: (m["competition_id"], m["season_id"]) for m in FEATURED_MATCHES
+}
 
 
 def _populate_comp_cache_from_index() -> None:

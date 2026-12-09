@@ -9,19 +9,9 @@ caring where a match comes from.
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
+from config import FEATURED_MATCHES
 from services.espn_service import LEAGUES, get_scoreboard
-from services.match_index import find_statsbomb_match, get_matches_by_ids
-
-# Hand-picked StatsBomb matches with full event data, shown at the top of the list.
-FEATURED_STATSBOMB_IDS = [
-    3869685,  # 2022 World Cup final: Argentina 3–3 France
-    3943043,  # Euro 2024 final: Spain 2–1 England
-    3795506,  # Euro 2020 final: Italy 1–1 England
-    8658,     # 2018 World Cup final: France 4–2 Croatia
-    22912,    # 2019 Champions League final: Tottenham 0–2 Liverpool
-    18245,    # 2018 Champions League final: Real Madrid 3–1 Liverpool
-    18236,    # 2011 Champions League final: Barcelona 3–1 Manchester United
-]
+from services.match_index import find_statsbomb_match
 
 _LEAGUE_ORDER = {league["id"]: i for i, league in enumerate(LEAGUES)}
 
@@ -91,6 +81,6 @@ def get_feed(date: str | None = None) -> dict:
     matches = [_from_espn(m) for league_matches in per_league for m in league_matches]
     matches.sort(key=lambda m: (_LEAGUE_ORDER.get(m["league_id"], 999), m["date"]))
 
-    featured = [_from_statsbomb(e) for e in get_matches_by_ids(FEATURED_STATSBOMB_IDS)]
+    featured = [_from_statsbomb(e) for e in FEATURED_MATCHES]
 
     return {"date": day, "matches": matches, "featured": featured}
