@@ -4,6 +4,7 @@ import { MatchProvider } from './context/MatchContext';
 import Sidebar from './components/Sidebar';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
+import FeatureGate from './components/FeatureGate';
 
 const MatchOverview    = lazy(() => import('./pages/MatchOverview'));
 const XGTimeline       = lazy(() => import('./pages/XGTimeline'));
@@ -29,11 +30,13 @@ function PageFallback() {
   );
 }
 
-function RouteWithBoundary({ element }) {
+function RouteWithBoundary({ element, feature }) {
   return (
     <ErrorBoundary>
       <Suspense fallback={<PageFallback />}>
-        {element}
+        <FeatureGate feature={feature}>
+          {element}
+        </FeatureGate>
       </Suspense>
     </ErrorBoundary>
   );
@@ -46,17 +49,17 @@ function Layout() {
       <ScrollToTop />
       <main id="main-content" style={{ flex: 1, overflowY: 'auto', minWidth: 0 }}>
         <Routes>
-          <Route path="/"              element={<RouteWithBoundary element={<MatchOverview />} />} />
+          <Route path="/"              element={<RouteWithBoundary element={<MatchOverview />}    feature="match-overview" />} />
           <Route path="/games"         element={<RouteWithBoundary element={<GameSelector />} />} />
-          <Route path="/xg-timeline"   element={<RouteWithBoundary element={<XGTimeline />} />} />
-          <Route path="/shot-analysis" element={<RouteWithBoundary element={<ShotAnalysis />} />} />
-          <Route path="/pass-network"  element={<RouteWithBoundary element={<PassNetwork />} />} />
-          <Route path="/heatmaps"      element={<RouteWithBoundary element={<PlayerHeatmaps />} />} />
-          <Route path="/top-stats"     element={<RouteWithBoundary element={<TopPerformers />} />} />
-          <Route path="/duels"         element={<RouteWithBoundary element={<DuelsPressure />} />} />
-          <Route path="/defensive"     element={<RouteWithBoundary element={<DefensiveActions />} />} />
-          <Route path="/set-pieces"    element={<RouteWithBoundary element={<SetPieces />} />} />
-          <Route path="/momentum"      element={<RouteWithBoundary element={<MomentumChart />} />} />
+          <Route path="/xg-timeline"   element={<RouteWithBoundary element={<XGTimeline />}       feature="xg-timeline" />} />
+          <Route path="/shot-analysis" element={<RouteWithBoundary element={<ShotAnalysis />}     feature="shot-analysis" />} />
+          <Route path="/pass-network"  element={<RouteWithBoundary element={<PassNetwork />}      feature="pass-network" />} />
+          <Route path="/heatmaps"      element={<RouteWithBoundary element={<PlayerHeatmaps />}   feature="heatmap" />} />
+          <Route path="/top-stats"     element={<RouteWithBoundary element={<TopPerformers />}    feature="player-stats" />} />
+          <Route path="/duels"         element={<RouteWithBoundary element={<DuelsPressure />}    feature="pressure" />} />
+          <Route path="/defensive"     element={<RouteWithBoundary element={<DefensiveActions />} feature="defensive" />} />
+          <Route path="/set-pieces"    element={<RouteWithBoundary element={<SetPieces />}        feature="set-pieces" />} />
+          <Route path="/momentum"      element={<RouteWithBoundary element={<MomentumChart />}    feature="momentum" />} />
         </Routes>
       </main>
     </div>

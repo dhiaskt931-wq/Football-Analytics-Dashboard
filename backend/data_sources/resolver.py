@@ -26,7 +26,11 @@ def get_source(match_id: int) -> str:
     return get_source_info(match_id).source
 
 
-def get_available_features(match_id: int) -> dict:
+def get_available_features(match_id: int, source: str | None = None) -> dict:
+    # ESPN event IDs are small numbers that would otherwise be mistaken for
+    # StatsBomb IDs, so the caller must say explicitly when a match is from ESPN.
+    if source == "espn":
+        return {"source": "espn", "features": FEATURE_MATRIX["espn"]}
     info = get_source_info(match_id)
     features = FEATURE_MATRIX.get(info.source, {})
     return {"source": info.source, "features": features}

@@ -42,6 +42,17 @@ def test_available_features_understat():
     assert data["features"]["pass-network"] == "unavailable"
 
 
+def test_available_features_espn_is_not_mistaken_for_statsbomb():
+    # A small ESPN event ID must not be treated as a StatsBomb match.
+    r = client.get("/api/match/704512/available-features?source=espn")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["source"] == "espn"
+    assert data["features"]["match-overview"] == "partial"
+    assert data["features"]["shot-analysis"] == "unavailable"
+    assert data["features"]["xg-timeline"] == "unavailable"
+
+
 def test_live_leagues_returns_list():
     r = client.get("/api/live/leagues")
     assert r.status_code == 200

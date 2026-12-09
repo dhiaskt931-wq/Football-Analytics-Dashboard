@@ -2,6 +2,7 @@ import { memo, useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useMatch } from '../context/MatchContext';
 import { abbrev } from '../utils/teamAbbrev';
+import { featureStatus as getFeatureStatus, sourceLabel as getSourceLabel } from './FeatureGate';
 import './Sidebar.css';
 
 /* ── Icons ─────────────────────────────────────────────────────────────── */
@@ -36,7 +37,7 @@ const NAV = [
     group: 'Match',
     items: [
       { path: '/',              icon: 'overview',   label: 'Overview',       feature: 'match-overview' },
-      { path: '/xg-timeline',   icon: 'xg',         label: 'xG Timeline',    feature: 'match-overview' },
+      { path: '/xg-timeline',   icon: 'xg',         label: 'xG Timeline',    feature: 'xg-timeline' },
       { path: '/shot-analysis', icon: 'shots',      label: 'Shot Analysis',  feature: 'shot-analysis' },
       { path: '/pass-network',  icon: 'passes',     label: 'Pass Network',   feature: 'pass-network' },
     ],
@@ -82,6 +83,7 @@ const NavItem = memo(function NavItem({ path, icon, label, collapsed, featureSta
     <NavLink
       to={path}
       end={path === '/'}
+      title={isUnavailable ? 'Not available for this data source' : undefined}
       className={({ isActive }) =>
         ['nav-item', sizeClass,
           isUnavailable ? 'nav-item--unavailable' : '',
@@ -124,13 +126,10 @@ export default function Sidebar() {
 
   const handleCollapseToggle = () => setCollapsed(prev => !prev);
 
-  const sourceLabel = features?.source
-    ? features.source === 'statsbomb'
-      ? 'StatsBomb Open Data'
-      : features.source === 'understat'
-      ? 'Understat'
-      : features.source
-    : 'StatsBomb Open Data';
+  const activeSource = selected?.source === 'espn' ? 'espn' : features?.source;
+  const sourceLabel = !activeSource || activeSource === 'statsbomb'
+    ? 'StatsBomb Open Data'
+    : getSourceLabel(activeSource);
 
   const sidebarStyle = isMobile
     ? {
@@ -303,7 +302,7 @@ export default function Sidebar() {
                 <div style={{ height: 1, background: 'rgba(255,255,255,0.05)', margin: '6px 12px' }} />
               )}
               {items.map(({ path, icon, label, feature }) => {
-                const featureStatus = features?.features?.[feature];
+                const featureStatus = getFeatureStatus(selected, features, feature);
                 return (
                   <NavItem
                     key={path}

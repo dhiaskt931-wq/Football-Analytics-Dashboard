@@ -2,6 +2,7 @@
 
 FEATURE_MATRIX: dict[str, dict[str, str]] = {
     "statsbomb": {
+        "xg-timeline":    "full",
         "match-overview": "full",
         "shot-analysis":  "full",
         "pass-network":   "full",
@@ -13,6 +14,7 @@ FEATURE_MATRIX: dict[str, dict[str, str]] = {
         "momentum":       "full",
     },
     "understat": {
+        "xg-timeline":    "full",
         "match-overview": "partial",
         "shot-analysis":  "full",
         "pass-network":   "unavailable",
@@ -24,6 +26,7 @@ FEATURE_MATRIX: dict[str, dict[str, str]] = {
         "momentum":       "unavailable",
     },
     "football-data.org": {
+        "xg-timeline":    "unavailable",
         "match-overview": "partial",
         "shot-analysis":  "unavailable",
         "pass-network":   "unavailable",
@@ -35,6 +38,7 @@ FEATURE_MATRIX: dict[str, dict[str, str]] = {
         "momentum":       "unavailable",
     },
     "espn": {
+        "xg-timeline":    "unavailable",
         "match-overview": "partial",
         "shot-analysis":  "unavailable",
         "pass-network":   "unavailable",

@@ -31,7 +31,7 @@ export const fetchPressure           = (id, sig)             => get(`/api/match/
 export const fetchDefensive          = (id, sig)             => get(`/api/match/${id}/defensive`, sig);
 export const fetchSetPieces          = (id, sig)             => get(`/api/match/${id}/set-pieces`, sig);
 export const fetchMomentum           = (id, sig)             => get(`/api/match/${id}/momentum`, sig);
-export const fetchAvailableFeatures  = (id, sig)             => get(`/api/match/${id}/available-features`, sig);
+export const fetchAvailableFeatures  = (id, source, sig)     => get(`/api/match/${id}/available-features${source === 'espn' ? '?source=espn' : ''}`, sig);
 
 // ── StatsBomb match lookup ─────────────────────────────────────────────────
 export const findStatsBombMatch = (homeTeam, awayTeam, date, sig) =>

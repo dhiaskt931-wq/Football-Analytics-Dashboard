@@ -133,8 +133,11 @@ def matches_list(
 # ── Match data endpoints (source-routed) ─────────────────────────────────────
 
 @app.get("/api/match/{match_id}/available-features")
-def available_features(match_id: int = FPath(..., gt=0, description="Match ID")):
-    return get_available_features(match_id)
+def available_features(
+    match_id: int = FPath(..., gt=0, description="Match ID"),
+    source: Optional[str] = Query(None, pattern=r"^espn$", description="Set to 'espn' for ESPN matches"),
+):
+    return get_available_features(match_id, source)
 
 
 @app.get("/api/match/{match_id}")

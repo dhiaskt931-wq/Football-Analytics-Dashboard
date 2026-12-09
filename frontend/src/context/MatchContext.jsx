@@ -26,10 +26,15 @@ export function MatchProvider({ children }) {
     document.documentElement.style.setProperty('--team2', '#f87171');
   }, []);
 
-  useEffect(() => {
-    if (!selected?.matchId) return;
+  const matchId = selected?.matchId;
+  const source = selected?.source;
 
-    const cached = featuresCache.get(selected.matchId);
+  useEffect(() => {
+    if (!matchId) return;
+
+    // ESPN and StatsBomb IDs can overlap, so the source is part of the cache key.
+    const cacheKey = `${source ?? 'statsbomb'}:${matchId}`;
+    const cached = featuresCache.get(cacheKey);
     if (cached) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setFeatures(cached);
@@ -39,9 +44,9 @@ export function MatchProvider({ children }) {
     setFeatures(null);
     setFeaturesLoading(true);
 
-    fetchAvailableFeatures(selected.matchId)
+    fetchAvailableFeatures(matchId, source)
       .then(data => {
-        featuresCache.set(selected.matchId, data);
+        featuresCache.set(cacheKey, data);
         setFeatures(data);
         setFeaturesLoading(false);
       })
@@ -50,7 +55,7 @@ export function MatchProvider({ children }) {
         setFeatures(null);
         setFeaturesLoading(false);
       });
-  }, [selected?.matchId]);
+  }, [matchId, source]);
 
   return (
     <MatchContext.Provider value={{ selected, setSelected, features, featuresLoading }}>
