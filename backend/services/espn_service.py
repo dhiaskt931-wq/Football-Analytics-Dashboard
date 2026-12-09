@@ -138,7 +138,8 @@ def get_leagues() -> list:
 def get_scoreboard(league_id: str, date: str | None = None) -> list:
     """Returns matches for a league on a given date (YYYYMMDD). Defaults to today."""
     cache_key = f"{league_id}_{date or 'today'}"
-    ttl = _cache.TTL_LIVE if not date else _cache.TTL_TODAY
+    is_today = not date or date == datetime.now(timezone.utc).strftime("%Y%m%d")
+    ttl = _cache.TTL_LIVE if is_today else _cache.TTL_TODAY
     cached = _cache.get("espn_scoreboard", cache_key, ttl=ttl)
     if cached is not None:
         return cached

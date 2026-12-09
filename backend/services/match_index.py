@@ -86,6 +86,14 @@ def is_ready() -> bool:
     return _index is not None
 
 
+def get_matches_by_ids(match_ids: list[int]) -> list[dict]:
+    """Return index entries for the given StatsBomb match IDs, in the given order."""
+    if _index is None:
+        return []
+    by_id = {v["match_id"]: v for v in _index.values()}
+    return [by_id[mid] for mid in match_ids if mid in by_id]
+
+
 def find_statsbomb_match(home_team: str, away_team: str, match_date: str) -> dict | None:
     if _index is None:
         return None

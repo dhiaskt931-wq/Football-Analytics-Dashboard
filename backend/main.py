@@ -15,6 +15,7 @@ import data_sources.football_data_org as fdo
 from data_sources import cache
 from data_sources.resolver import get_source_info, get_available_features
 from services.match_index import find_statsbomb_match, is_ready
+from services.feed_service import get_feed
 from services.match_service import (
     get_competitions as sb_get_competitions,
     get_matches_list as sb_get_matches_list,
@@ -220,6 +221,13 @@ def find_match_api(home_team: str, away_team: str, date: str):
     if result:
         return {"found": True, **result}
     return {"found": False, "building": not is_ready()}
+
+
+# ── Unified match feed (home page) ───────────────────────────────────────────
+
+@app.get("/api/feed")
+def feed(date: Optional[str] = Query(None, pattern=r"^\d{8}$", description="Day as YYYYMMDD; default today")):
+    return _run(get_feed, date)
 
 
 # ── ESPN live / recent data endpoints ────────────────────────────────────────
