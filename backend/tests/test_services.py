@@ -197,24 +197,48 @@ def test_match_stats(fake_events):
 
 
 def test_goalkeepers(fake_events):
-    gks = _goalkeepers(fake_events, TEAM1, TEAM2)
-    assert isinstance(gks, list)
-    assert len(gks) > 0
+    gks = {g["team"]: g for g in _goalkeepers(fake_events, TEAM1, TEAM2)}
+    # GK B faced TEAM1's shots on target: goal 0.45, saved 0.12, saved penalty 0.25.
+    assert gks[TEAM2] == {"team": TEAM2, "player": "GK B", "saves": 2, "conceded": 1,
+                          "psxgPrevented": -0.18, "penaltiesSaved": 0}
+    # GK A faced TEAM2's shots on target: goal 0.38, saved 0.09.
+    assert gks[TEAM1] == {"team": TEAM1, "player": "GK A", "saves": 1, "conceded": 1,
+                          "psxgPrevented": -0.53, "penaltiesSaved": 0}
 
-    for gk in gks:
-        assert "team" in gk and "player" in gk
-        assert "saves" in gk and "conceded" in gk
-        assert "psxgPrevented" in gk
 
-        # _goalkeepers() joins psxg on the GK's own team (same-team shots on target).
-        # psxgPrevented = own_team_shots_xg - goals_conceded
-        reg = fake_events[fake_events["period"] != 5]
-        own_psxg = float(
-            reg[(reg["type"] == "Shot") & (reg["shot_outcome"].isin(["Goal", "Saved"])) &
-                (reg["team"] == gk["team"])]["shot_statsbomb_xg"].sum()
-        )
-        expected_prevented = round(own_psxg - gk["conceded"], 2)
-        assert abs(gk["psxgPrevented"] - expected_prevented) < 0.01
+def test_goalkeeper_concedes_penalties_and_own_goals():
+    def shot(minute, xg, shot_type):
+        return _row(type="Shot", team=TEAM2, minute=minute, shot_outcome="Goal",
+                    shot_statsbomb_xg=xg, shot_type=shot_type)
+
+    events = pd.DataFrame([
+        shot(20, 0.3, "Open Play"),
+        shot(80, 0.78, "Penalty"),
+        _row(type="Own Goal Against", team=TEAM1, player="Def A", minute=50),
+        # No saves at all: the goalkeeper must still be listed.
+        _row(type="Goal Keeper", team=TEAM1, player="GK A", minute=20, goalkeeper_type="Goal Conceded"),
+        _row(type="Goal Keeper", team=TEAM1, player="GK A", minute=80, goalkeeper_type="Penalty Conceded"),
+    ])
+    [gk] = _goalkeepers(events, TEAM1, TEAM2)
+    assert gk["saves"] == 0
+    assert gk["conceded"] == 3
+    # Own goals don't count here: 0.3 + 0.78 xG faced - 2 goals from shots.
+    assert gk["psxgPrevented"] == -0.92
+
+
+def test_substituted_goalkeepers_are_counted_separately():
+    def faced(minute, outcome, xg, keeper, gk_type):
+        return [_row(type="Shot", team=TEAM2, minute=minute, shot_outcome=outcome,
+                     shot_statsbomb_xg=xg, shot_type="Open Play"),
+                _row(type="Goal Keeper", team=TEAM1, player=keeper, minute=minute, goalkeeper_type=gk_type)]
+
+    events = pd.DataFrame([
+        *faced(10, "Saved", 0.1, "GK A", "Shot Saved"),
+        *faced(30, "Saved", 0.1, "GK A", "Shot Saved"),
+        *faced(70, "Goal", 0.4, "GK Sub", "Goal Conceded"),
+    ])
+    gks = _goalkeepers(events, TEAM1, TEAM2)
+    assert [(g["player"], g["saves"], g["conceded"]) for g in gks] == [("GK A", 2, 0), ("GK Sub", 0, 1)]
 
 
 def test_momentum(fake_events, monkeypatch):

@@ -285,29 +285,46 @@ def _xg_flow(events, team1, team2) -> dict:
 
 
 def _goalkeepers(events, team1, team2) -> list:
+    """Saves, goals conceded and xG prevented per goalkeeper (shootout excluded).
+
+    Calculated from the opponent's shots on target, so in-match penalties count
+    and saves + conceded matches the shots the goalkeeper faced.
+    """
     reg = events[events["period"] != 5]
-    gk_events = reg[reg["type"] == "Goal Keeper"]
-    saves = (gk_events[gk_events["goalkeeper_type"] == "Shot Saved"]
-             .groupby(["team", "player"])["id"].count().reset_index().rename(columns={"id": "saves"}))
-    conceded = (gk_events[gk_events["goalkeeper_type"] == "Goal Conceded"]
-                .groupby("team")["id"].count().reset_index().rename(columns={"id": "conceded"}))
-    psxg = (reg[(reg["type"] == "Shot") & (reg["shot_outcome"].isin(["Goal", "Saved"]))]
-            .groupby("team")["shot_statsbomb_xg"].sum().round(2)
-            .reset_index().rename(columns={"shot_statsbomb_xg": "psxg_faced"}))
-    shootout = events[events["period"] == 5]
-    if shootout.empty or "goalkeeper_type" not in shootout.columns:
-        pen_saved = pd.DataFrame(columns=["team", "penaltiesSaved"])
-    else:
-        pen_saved = (shootout[(shootout["type"] == "Goal Keeper") &
-                              (shootout["goalkeeper_type"].isin(["Penalty Saved", "Penalty Saved to Post"]))]
-                     .groupby("team")["id"].count().reset_index().rename(columns={"id": "penaltiesSaved"}))
-    gk = (saves.merge(conceded, on="team", how="left").merge(psxg, on="team", how="left")
-          .merge(pen_saved, on="team", how="left").fillna(0))
-    gk["psxgPrevented"] = (gk["psxg_faced"] - gk["conceded"]).round(2)
-    gk = gk[gk["team"].isin([team1, team2])]
-    return [{"team": r["team"], "player": r["player"], "saves": int(r["saves"]),
-              "conceded": int(r["conceded"]), "psxgPrevented": float(r["psxgPrevented"]),
-              "penaltiesSaved": int(r["penaltiesSaved"])} for _, r in gk.iterrows()]
+    on_target = reg[(reg["type"] == "Shot") & (reg["shot_outcome"].isin(["Goal", "Saved"]))]
+    own_goals = reg[reg["type"] == "Own Goal Against"]
+
+    result = []
+    for team, opponent in [(team1, team2), (team2, team1)]:
+        gk_events = events[(events["type"] == "Goal Keeper") & (events["team"] == team)]
+        in_play = gk_events[gk_events["period"] != 5]
+        if in_play.empty:
+            continue
+
+        def keeper_at(minute):
+            # With a goalkeeper substitution, the one active closest to that minute.
+            return in_play.loc[(in_play["minute"] - minute).abs().idxmin(), "player"]
+
+        faced = on_target[on_target["team"] == opponent]
+        faced_by = faced["minute"].apply(keeper_at)
+        team_own_goals = own_goals[own_goals["team"] == team]
+        own_goals_by = team_own_goals["minute"].apply(keeper_at)
+        pen_saved = gk_events[(gk_events["period"] == 5) &
+                              (gk_events["goalkeeper_type"].isin(["Penalty Saved", "Penalty Saved to Post"]))]
+
+        # Most involved goalkeeper first: the dashboard shows one per team.
+        for player in gk_events["player"].value_counts().index:
+            shots = faced[faced_by == player]
+            goals = int((shots["shot_outcome"] == "Goal").sum())
+            result.append({
+                "team": team, "player": player,
+                "saves": int((shots["shot_outcome"] == "Saved").sum()),
+                "conceded": goals + int((own_goals_by == player).sum()),
+                # Own goals are not shots, so they have no xG to prevent.
+                "psxgPrevented": round(float(shots["shot_statsbomb_xg"].sum()) - goals, 2),
+                "penaltiesSaved": int((pen_saved["player"] == player).sum()),
+            })
+    return result
 
 
 # ── new analysis endpoints ────────────────────────────────────────────────────
