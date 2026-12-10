@@ -257,10 +257,11 @@ def build_match_overview(us_id: int) -> dict:
         ranked = sorted(player_stats.values(), key=lambda x: (-x["goals"], -x["xg"]))[:3]
         return [{"player": r["player"], "goals": r["goals"], "xg": round(r["xg"], 2), "assists": 0} for r in ranked]
 
-    # shot map (non-penalty shots)
+    # shot map
     shot_map = [
-        {"team": s["team"], "x": s["x"], "y": s["y"], "xg": s["xg"], "outcome": s["outcome"]}
-        for s in shots if s["situation"] != "Penalty"
+        {"team": s["team"], "x": s["x"], "y": s["y"], "xg": s["xg"], "outcome": s["outcome"],
+         "isPenalty": s["situation"] == "Penalty"}
+        for s in shots
     ]
 
     # xG flow per team

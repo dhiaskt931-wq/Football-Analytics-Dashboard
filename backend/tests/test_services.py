@@ -167,7 +167,6 @@ def test_xg_flow(fake_events):
 
 def test_shot_map(fake_events):
     sm = _shot_map(fake_events)
-    # No penalties
     for shot in sm:
         assert shot["xg"] >= 0
         assert isinstance(shot["x"], float)
@@ -175,11 +174,9 @@ def test_shot_map(fake_events):
         assert 0 <= shot["x"] <= 120
         assert 0 <= shot["y"] <= 80
 
-    # Verify the penalty shot (id=6) is excluded
-    total_non_penalty_shots = len(
-        fake_events[(fake_events["type"] == "Shot") & (fake_events["shot_type"] != "Penalty")]
-    )
-    assert len(sm) == total_non_penalty_shots
+    # In-match penalties are on the map and marked, so every shot is there.
+    assert len(sm) == len(fake_events[fake_events["type"] == "Shot"])
+    assert [s["xg"] for s in sm if s["isPenalty"]] == [0.25]
 
 
 def test_match_stats(fake_events):

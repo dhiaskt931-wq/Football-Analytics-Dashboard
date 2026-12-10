@@ -27,11 +27,24 @@ function PitchLines() {
   );
 }
 
+// All penalties are taken from the same spot, so they would hide each other.
+// Returns how far to move each one (in yards) to show them side by side.
+const PENALTY_SPACING = 10;
+function penaltyOffsets(shots) {
+  const offsets = new Map();
+  for (const team of new Set(shots.map(s => s.team))) {
+    const pens = shots.filter(s => s.isPenalty && s.team === team);
+    pens.forEach((s, i) => offsets.set(s, (i - (pens.length - 1) / 2) * PENALTY_SPACING));
+  }
+  return offsets;
+}
+
 export default function ShotMap({ shots, team1, team2 }) {
   const VW = 480, VH = 320;
   const sx = VW / PW, sy = VH / PH;
   const t1Short = team1?.slice(0,3).toUpperCase();
   const t2Short = team2?.slice(0,3).toUpperCase();
+  const offsets = penaltyOffsets(shots);
 
   return (
     <div className="card" style={{ height: '100%' }}>
@@ -60,7 +73,7 @@ export default function ShotMap({ shots, team1, team2 }) {
             {shots.map((s, i) => {
               const isT2 = s.team === team2;
               const x = isT2 ? PW - s.x : s.x;
-              const y = isT2 ? PH - s.y : s.y;
+              const y = (isT2 ? PH - s.y : s.y) + (offsets.get(s) ?? 0);
               const r = Math.max(1.4, Math.sqrt(s.xg) * 5.5);
               const color = isT2 ? '#f87171' : '#60a5fa';
               const isGoal = s.outcome === 'Goal';
@@ -77,6 +90,10 @@ export default function ShotMap({ shots, team1, team2 }) {
                     strokeWidth={isGoal ? 0 : 0.7}
                     opacity={isGoal ? 0.95 : 0.5}
                   />
+                  {s.isPenalty && (
+                    <text x={x} y={y} textAnchor="middle" dominantBaseline="central"
+                      fontSize={4.5} fontWeight={800} fill={isGoal ? '#04060f' : color}>P</text>
+                  )}
                 </g>
               );
             })}
@@ -99,6 +116,9 @@ export default function ShotMap({ shots, team1, team2 }) {
             {label}
           </span>
         ))}
+        {offsets.size > 0 && (
+          <span style={{ fontSize: 10, color: 'var(--text-dim)' }}><strong>P</strong> = penalty</span>
+        )}
       </div>
     </div>
   );

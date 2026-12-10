@@ -243,13 +243,14 @@ def _top_players(events, team1, team2) -> dict:
 def _shot_map(events) -> list:
     df = events[(events["type"] == "Shot") & (events["period"] != 5)][
         ["team", "shot_outcome", "shot_statsbomb_xg", "location", "shot_type"]]
-    df = df[df["shot_type"] != "Penalty"].copy()
+    df = df.copy()
     df["x"] = df["location"].apply(_loc_x)
     df["y"] = df["location"].apply(_loc_y)
     df = df.dropna(subset=["x", "y"])
     df["xg"] = df["shot_statsbomb_xg"].fillna(0).clip(lower=0)
     return [{"team": r["team"], "x": float(r["x"]), "y": float(r["y"]),
-              "xg": float(r["xg"]), "outcome": r["shot_outcome"]} for _, r in df.iterrows()]
+              "xg": float(r["xg"]), "outcome": r["shot_outcome"],
+              "isPenalty": r["shot_type"] == "Penalty"} for _, r in df.iterrows()]
 
 
 def _match_stats(events, team1, team2) -> dict:
