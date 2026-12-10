@@ -10,8 +10,6 @@ It combines **StatsBomb Open Data** (detailed event data for thousands of histor
 
 ## Screenshots
 
-> _Add your screenshots to [`docs/screenshots/`](docs/screenshots/) and they will show up here._
-
 | Match list | Match overview | Shot analysis |
 |---|---|---|
 | ![Match list](docs/screenshots/home.png) | ![Overview](docs/screenshots/overview.png) | ![Shot analysis](docs/screenshots/shot-analysis.png) |
@@ -42,7 +40,7 @@ It combines **StatsBomb Open Data** (detailed event data for thousands of histor
 | Frontend | React 19 · Vite 8 · React Router 7 · Recharts 3 |
 | Backend | Python 3.11+ (developed on 3.14) · FastAPI · Uvicorn · Pandas · statsbombpy · httpx |
 | Data | StatsBomb Open Data · ESPN public API · (optional) Understat, football-data.org |
-| Quality | pytest (29 tests) · ESLint |
+| Quality | pytest (34 tests) · ESLint |
 
 ---
 
