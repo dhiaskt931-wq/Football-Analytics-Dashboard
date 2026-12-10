@@ -101,10 +101,14 @@ export default function ShotAnalysis() {
 
                 {/* by half */}
                 <div className="label" style={{ margin: '14px 0 8px' }}>By Half</div>
-                {['first', 'second'].map(half => (
+                {[
+                  ['first', '1st Half'],
+                  ['second', '2nd Half'],
+                  ...(a1.byHalf?.extra || a2.byHalf?.extra ? [['extra', 'Extra time']] : []),
+                ].map(([half, label]) => (
                   <div key={half} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span style={{ color: 'var(--arg)', fontWeight: 700 }}>{a1.byHalf?.[half]?.shots ?? 0}</span>
-                    <span style={{ color: 'var(--muted)', fontSize: 11 }}>{half === 'first' ? '1st Half' : '2nd Half'}</span>
+                    <span style={{ color: 'var(--muted)', fontSize: 11 }}>{label}</span>
                     <span style={{ color: 'var(--fra)', fontWeight: 700 }}>{a2.byHalf?.[half]?.shots ?? 0}</span>
                   </div>
                 ))}

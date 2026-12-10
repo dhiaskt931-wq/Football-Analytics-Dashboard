@@ -320,6 +320,7 @@ def get_shot_analysis(match_id: int) -> dict:
     shots = shots.dropna(subset=["x", "y"])
     shots["distance"] = shots.apply(
         lambda r: round(math.sqrt((r["x"] - 120) ** 2 + (r["y"] - 40) ** 2), 1), axis=1)
+    has_extra_time = bool(events["period"].isin([3, 4]).any())
 
     result = {}
     for team in [team1, team2]:
@@ -352,6 +353,7 @@ def get_shot_analysis(match_id: int) -> dict:
         ob = t[~((t["x"] > 102) & t["y"].between(18, 62))]
         fh = t[t["period"] == 1]
         sh = t[t["period"] == 2]
+        et = t[t["period"].isin([3, 4])]
 
         st_col = "shot_type" if "shot_type" in t.columns else None
         shot_types = {}
@@ -375,6 +377,9 @@ def get_shot_analysis(match_id: int) -> dict:
             "byHalf": {
                 "first":  {"shots": len(fh), "goals": int((fh["shot_outcome"] == "Goal").sum())},
                 "second": {"shots": len(sh), "goals": int((sh["shot_outcome"] == "Goal").sum())},
+                # None when the match had no extra time
+                "extra":  {"shots": len(et), "goals": int((et["shot_outcome"] == "Goal").sum())}
+                          if has_extra_time else None,
             },
             "shotTypes": shot_types,
         }

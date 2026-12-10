@@ -308,3 +308,17 @@ def test_shootout_is_reported_separately(shootout_events, fake_events, monkeypat
 
     _use_events(monkeypatch, fake_events)
     assert ms.get_match_data(1)["meta"]["shootout"] is None
+
+
+def test_by_half_includes_extra_time_and_adds_up(shootout_events, fake_events, monkeypatch):
+    ms = _use_events(monkeypatch, shootout_events)
+    analysis = ms.get_shot_analysis(1)["analysis"]
+    assert analysis[TEAM1]["byHalf"]["extra"] == {"shots": 1, "goals": 0}
+    assert analysis[TEAM2]["byHalf"]["extra"] == {"shots": 1, "goals": 1}
+    for team in (TEAM1, TEAM2):
+        for key, total in (("shots", "total"), ("goals", "goals")):
+            assert sum(h[key] for h in analysis[team]["byHalf"].values()) == analysis[team][total]
+
+    # No extra time -> no row.
+    _use_events(monkeypatch, fake_events)
+    assert ms.get_shot_analysis(1)["analysis"][TEAM1]["byHalf"]["extra"] is None
