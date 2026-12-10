@@ -9,7 +9,7 @@ function StatPill({ label, value, color }) {
       transition: 'background var(--transition)',
     }}>
       <span style={{ color, fontWeight: 800, fontSize: 16, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
-      <span style={{ color: 'var(--muted)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 3 }}>{label}</span>
+      <span style={{ color: 'var(--muted)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 3, textAlign: 'center' }}>{label}</span>
     </div>
   );
 }
@@ -46,7 +46,7 @@ export default function GKSpotlight({ goalkeepers, team1, team2 }) {
                   <StatPill label="Saves"    value={gk.saves}    color={color} />
                   <StatPill label="Conceded" value={gk.conceded} color="var(--text-dim)" />
                   <StatPill
-                    label="PSxG +"
+                    label="xG prevented"
                     value={`${prevented >= 0 ? '+' : ''}${Number(prevented).toFixed(2)}`}
                     color={prevented >= 0 ? 'var(--green)' : 'var(--fra)'}
                   />
