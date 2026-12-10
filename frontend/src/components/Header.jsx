@@ -1,6 +1,6 @@
 export default function Header({ meta }) {
   if (!meta) return null;
-  const { team1, team2, score1, score2, venue, date, competition } = meta;
+  const { team1, team2, score1, score2, venue, date, competition, shootout } = meta;
   const t1 = team1?.slice(0, 3).toUpperCase();
   const t2 = team2?.slice(0, 3).toUpperCase();
 
@@ -84,6 +84,11 @@ export default function Header({ meta }) {
               {score2}
             </span>
           </div>
+          {shootout && (
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-dim)', marginTop: 2 }}>
+              Penalties: {shootout[team1]}–{shootout[team2]}
+            </div>
+          )}
           <div style={{
             display: 'flex', alignItems: 'center', gap: 8,
             color: 'var(--muted)', fontSize: 11, marginTop: 2,

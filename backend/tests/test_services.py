@@ -247,3 +247,64 @@ def test_pressure_duels(fake_events, monkeypatch):
         # ppda >= 0 (can be 0 if no passes recorded in opposing half)
         assert isinstance(result["ppda"][team], float)
         assert result["ppda"][team] >= 0
+
+
+# ── extra time and penalty shootout ───────────────────────────────────────────
+
+@pytest.fixture
+def shootout_events(fake_events):
+    """fake_events plus two extra-time shots and a 2-1 shootout won by TEAM1."""
+    def shot(id, team, player, period, minute, outcome, shot_type="Open Play"):
+        return _row(id=id, type="Shot", team=team, player=player, period=period, minute=minute,
+                    location=[108.0, 40.0], shot_outcome=outcome, shot_statsbomb_xg=0.78,
+                    shot_type=shot_type, shot_body_part="Right Foot", possession_team=team)
+
+    extra = pd.DataFrame([
+        shot("100", TEAM1, "Striker A", 3, 98, "Off T"),
+        shot("101", TEAM2, "Striker B", 4, 112, "Goal"),
+        shot("110", TEAM1, "Striker A", 5, 120, "Goal", "Penalty"),
+        shot("111", TEAM2, "Striker B", 5, 120, "Goal", "Penalty"),
+        shot("112", TEAM1, "Sub A", 5, 120, "Goal", "Penalty"),
+        shot("113", TEAM2, "Sub B", 5, 120, "Saved", "Penalty"),
+        _row(id="114", type="Goal Keeper", team=TEAM1, player="GK A", period=5, minute=120,
+             goalkeeper_type="Penalty Saved"),
+    ])
+    return pd.concat([fake_events, extra], ignore_index=True)
+
+
+def _use_events(monkeypatch, events):
+    from services import match_service as ms_mod
+    row = {"home_team": TEAM1, "away_team": TEAM2, "home_score": 1, "away_score": 2}
+    monkeypatch.setattr(ms_mod, "_load", lambda mid: (events, TEAM1, TEAM2, row))
+    return ms_mod
+
+
+def test_shootout_is_excluded_from_goal_shot_and_xg_stats(shootout_events, monkeypatch):
+    ms = _use_events(monkeypatch, shootout_events)
+    without_shootout = shootout_events[shootout_events["period"] != 5]
+
+    def all_stats():
+        match = ms.get_match_data(1)
+        # The only parts that are meant to describe the shootout.
+        match["meta"].pop("shootout")
+        for gk in match["goalkeepers"]:
+            gk.pop("penaltiesSaved")
+        return (match, ms.get_shot_analysis(1), ms.get_player_stats(1), ms.get_heatmap(1))
+
+    with_so = all_stats()
+    _use_events(monkeypatch, without_shootout)
+    assert with_so == all_stats()
+
+    goals = {p["player"]: p["goals"] for p in with_so[2]["players"]}
+    assert goals["Striker A"] == 1 and goals["Striker B"] == 2
+    assert "Sub A" not in goals
+
+
+def test_shootout_is_reported_separately(shootout_events, fake_events, monkeypatch):
+    ms = _use_events(monkeypatch, shootout_events)
+    data = ms.get_match_data(1)
+    assert data["meta"]["shootout"] == {TEAM1: 2, TEAM2: 1}
+    assert {g["team"]: g["penaltiesSaved"] for g in data["goalkeepers"]} == {TEAM1: 1, TEAM2: 0}
+
+    _use_events(monkeypatch, fake_events)
+    assert ms.get_match_data(1)["meta"]["shootout"] is None

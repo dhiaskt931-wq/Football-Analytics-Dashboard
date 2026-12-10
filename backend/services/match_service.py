@@ -168,7 +168,8 @@ def get_match_data(match_id: int) -> dict:
     score1 = int(row["home_score"])
     score2 = int(row["away_score"])
     return {
-        "meta":        _meta(row, team1, team2, score1, score2),
+        "meta":        {**_meta(row, team1, team2, score1, score2),
+                        "shootout": _shootout(events, team1, team2)},
         "statBoxes":   _stat_boxes(events, team1, team2),
         "topPlayers":  _top_players(events, team1, team2),
         "shotMap":     _shot_map(events),
@@ -188,6 +189,19 @@ def _meta(row, team1, team2, score1, score2) -> dict:
     }
 
 
+def _shootout(events, team1, team2) -> dict | None:
+    """Penalty shootout score (period 5), or None if there was no shootout.
+
+    Shootout kicks are not match goals, so they are reported only here and
+    excluded from every goal/shot/xG statistic.
+    """
+    kicks = events[(events["type"] == "Shot") & (events["period"] == 5)]
+    if kicks.empty:
+        return None
+    scored = kicks[kicks["shot_outcome"] == "Goal"].groupby("team")["id"].count()
+    return {team1: int(scored.get(team1, 0)), team2: int(scored.get(team2, 0))}
+
+
 def _stat_boxes(events, team1, team2) -> dict:
     reg = events[events["period"] != 5]
     shots = reg[reg["type"] == "Shot"]
@@ -203,7 +217,8 @@ def _stat_boxes(events, team1, team2) -> dict:
 
 
 def _top_players(events, team1, team2) -> dict:
-    reg_shots = events[(events["type"] == "Shot") & (events["period"] != 5)]
+    events = events[events["period"] != 5]
+    reg_shots = events[events["type"] == "Shot"]
     player_xg = (reg_shots.groupby(["team", "player"])["shot_statsbomb_xg"]
                  .sum().round(2).reset_index().rename(columns={"shot_statsbomb_xg": "xg"}))
     goals = (events[events["shot_outcome"] == "Goal"].groupby(["team", "player"])["id"]
@@ -226,7 +241,7 @@ def _top_players(events, team1, team2) -> dict:
 
 
 def _shot_map(events) -> list:
-    df = events[events["type"] == "Shot"][
+    df = events[(events["type"] == "Shot") & (events["period"] != 5)][
         ["team", "shot_outcome", "shot_statsbomb_xg", "location", "shot_type"]]
     df = df[df["shot_type"] != "Penalty"].copy()
     df["x"] = df["location"].apply(_loc_x)
@@ -284,7 +299,7 @@ def _goalkeepers(events, team1, team2) -> list:
         pen_saved = pd.DataFrame(columns=["team", "penaltiesSaved"])
     else:
         pen_saved = (shootout[(shootout["type"] == "Goal Keeper") &
-                              (shootout["goalkeeper_type"] == "Shot Saved")]
+                              (shootout["goalkeeper_type"].isin(["Penalty Saved", "Penalty Saved to Post"]))]
                      .groupby("team")["id"].count().reset_index().rename(columns={"id": "penaltiesSaved"}))
     gk = (saves.merge(conceded, on="team", how="left").merge(psxg, on="team", how="left")
           .merge(pen_saved, on="team", how="left").fillna(0))
@@ -413,7 +428,7 @@ def get_pass_network(match_id: int) -> dict:
 def get_heatmap(match_id: int) -> dict:
     events, team1, team2, _ = _load(match_id)
     touch_types = ["Pass", "Carry", "Ball Receipt*", "Pressure", "Shot", "Dribble"]
-    touches = events[events["type"].isin(touch_types)].copy()
+    touches = events[events["type"].isin(touch_types) & (events["period"] != 5)].copy()
     touches["x"] = touches["location"].apply(_loc_x)
     touches["y"] = touches["location"].apply(_loc_y)
     touches = touches.dropna(subset=["x", "y"])
@@ -445,10 +460,10 @@ def get_player_stats(match_id: int) -> dict:
                  .reset_index().rename(columns={"shot_statsbomb_xg": "xg"}))
     shot_cnt  = (shots.groupby(["team", "player"])["id"].count()
                  .reset_index().rename(columns={"id": "shots"}))
-    goals     = (events[events["shot_outcome"] == "Goal"].groupby(["team", "player"])["id"]
+    goals     = (reg[reg["shot_outcome"] == "Goal"].groupby(["team", "player"])["id"]
                  .count().reset_index().rename(columns={"id": "goals"}))
-    if "pass_goal_assist" in events.columns:
-        assists = (events[events["pass_goal_assist"] == True].groupby(["team", "player"])["id"]
+    if "pass_goal_assist" in reg.columns:
+        assists = (reg[reg["pass_goal_assist"] == True].groupby(["team", "player"])["id"]
                    .count().reset_index().rename(columns={"id": "assists"}))
     else:
         assists = pd.DataFrame(columns=["team", "player", "assists"])
